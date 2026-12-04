@@ -11,7 +11,9 @@ import (
 )
 
 func main() {
-	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+		Level: slog.LevelInfo,
+	}))
 	slog.SetDefault(logger)
 
 	slog.Info("🚀 PbxGo-Multi Starting...", "version", "v2.1.0")
@@ -27,6 +29,11 @@ func main() {
 
 	client.RegisterHandlers()
 
-	slog.Info("✅ All bots are running!")
-	client.Run()
+	// Only reach here if at least one bot connected.
+	slog.Info("✅ All bots are running!", "count", len(client.Clients))
+
+	if err := client.Run(); err != nil {
+		slog.Error("Run error", "error", err)
+		os.Exit(1)
+	}
 }

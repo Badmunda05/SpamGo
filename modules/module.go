@@ -68,9 +68,18 @@ func Load(c *telegram.Client) {
 			return nil
 		}
 
-		// Check reply-raid watcher before parsing any command
+		// Reply raid watchers
 		TriggerReplyRaidIfActive(m)
 		TriggerPReplyRaidIfActive(m)
+
+		// Combo porn reply watcher (pporn/hporn/eporn + reply)
+		TriggerComboReplyRaid(m)
+
+		// Custom list reply watcher
+		TriggerCustomReplyRaid(m)
+
+		// AFK watcher
+		TriggerAFKWatcher(m, config.AppConfig.OwnerID)
 
 		text := m.Text()
 		if text == "" {
@@ -100,14 +109,14 @@ func Load(c *telegram.Client) {
 			for _, command := range mod.Commands {
 				if strings.EqualFold(command.Pattern, cmd) {
 					if command.Sudo && !isSudoOrOwner(m.SenderID()) {
-						safeSendMessage(
-							c,
-							m.ChatID(),
-							"❌ <b>ᴏɴʟʏ ᴏᴡɴᴇʀ / sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴜsᴇ ᴛʜɪs.</b>",
-							&telegram.SendOptions{ParseMode: telegram.HTML},
-						)
+						_, _ = m.Delete()
 						return nil
 					}
+
+
+
+
+
 					return command.Handler(m)
 				}
 			}
@@ -121,6 +130,12 @@ func Load(c *telegram.Client) {
 			return nil
 		}
 		data := cb.DataString()
+
+		// Help menu prefix routing
+		if strings.HasPrefix(data, "help_") {
+			return HandleHelpCallback(cb)
+		}
+
 		for _, mod := range allModules {
 			for _, callback := range mod.Callbacks {
 				if callback.Pattern == data {

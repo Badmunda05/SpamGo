@@ -58,16 +58,11 @@ func spamHandler(m *telegram.NewMessage) error {
 		Reply(m, "❌ ᴄᴏᴜɴᴛ ᴍᴜsᴛ ʙᴇ ᴀᴛ ʟᴇᴀsᴛ 1.")
 		return nil
 	}
-	text := parts[1]
+	baseText := parts[1]
 
-	// Capture replyToID once, before the loop
-	var replyToID int32
-	if m.IsReply() {
-		replyMsg, err := m.GetReplyMessage()
-		if err == nil && replyMsg != nil {
-			replyToID = int32(replyMsg.ID)
-		}
-	}
+	// Get reply target for mention
+	target, replyToID := GetReplyTarget(m)
+	sendText := WithMention(target, baseText)
 
 	_, _ = m.Delete()
 	setSpamActive(m.ChatID())
@@ -81,22 +76,16 @@ func spamHandler(m *telegram.NewMessage) error {
 		if replyToID > 0 {
 			opts.ReplyID = replyToID
 		}
-		_, err := m.Client.SendMessage(m.ChatID(), text, opts)
+		_, err := m.Client.SendMessage(m.ChatID(), sendText, opts)
 		if err != nil {
-			if strings.Contains(strings.ToUpper(err.Error()), "FLOOD_WAIT") {
-				var wait int
-				fmt.Sscanf(err.Error(), "FLOOD_WAIT_%d", &wait)
-				if wait <= 0 {
-					wait = 5
-				}
-				time.Sleep(time.Duration(wait+1) * time.Second)
+			if handleFlood(err) {
 				i--
 				continue
 			}
 			time.Sleep(2 * time.Second)
 			continue
 		}
-		time.Sleep(700 * time.Millisecond)
+		time.Sleep(GetDelay(700 * time.Millisecond))
 	}
 	return nil
 }

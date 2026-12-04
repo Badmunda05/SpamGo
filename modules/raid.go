@@ -82,6 +82,11 @@ func preplyRaidHandler(m *telegram.NewMessage) error {
 	return startReplyRaidWatcher(m, config.PUNRAID, "punraid")
 }
 
+// punreplyraid = alias that avoids collision with praid.go's preplyraid (porn version)
+func punreplyRaidHandler(m *telegram.NewMessage) error {
+	return startReplyRaidWatcher(m, config.PUNRAID, "punraid")
+}
+
 // ─────────────────────────────────────────────
 // .stopraid — stops all raids, watchers, shayari
 // ─────────────────────────────────────────────
@@ -143,11 +148,19 @@ func genericRaid(m *telegram.NewMessage, raidList []string, raidType string, del
 		return nil
 	}
 
-	// Fetch reply ID BEFORE m.Delete() — after delete, reply context is lost
+	// Fetch reply BEFORE m.Delete() — context is lost after delete
 	var replyToID int32
+	var targetID int64
+	var targetName string
+
 	if m.IsReply() {
 		if replyMsg, err := m.GetReplyMessage(); err == nil && replyMsg != nil {
 			replyToID = int32(replyMsg.ID)
+			targetID = replyMsg.SenderID()
+			targetName = fmt.Sprintf("%d", targetID)
+			if s := replyMsg.Sender; s != nil && s.FirstName != "" {
+				targetName = s.FirstName
+			}
 		}
 	}
 
@@ -172,11 +185,21 @@ func genericRaid(m *telegram.NewMessage, raidList []string, raidType string, del
 			break
 		}
 		text := raidList[rng.Intn(len(raidList))]
+
+		// Mention the reply target in every message (PBX behaviour)
+		var msg string
+		if targetID != 0 {
+			msg = fmt.Sprintf(`<a href="tg://user?id=%d">%s</a> %s`,
+				targetID, htmlEscape(targetName), text)
+		} else {
+			msg = text
+		}
+
 		opts := &telegram.SendOptions{ParseMode: telegram.HTML}
 		if replyToID > 0 {
 			opts.ReplyID = replyToID
 		}
-		_, err := m.Client.SendMessage(m.ChatID(), text, opts)
+		_, err := m.Client.SendMessage(m.ChatID(), msg, opts)
 		if err != nil {
 			if handleFlood(err) {
 				i--
@@ -185,7 +208,7 @@ func genericRaid(m *telegram.NewMessage, raidList []string, raidType string, del
 			time.Sleep(2 * time.Second)
 			continue
 		}
-		time.Sleep(delay)
+		time.Sleep(GetDelay(delay))
 	}
 
 	return nil
@@ -233,10 +256,10 @@ func startReplyRaidWatcher(m *telegram.NewMessage, raidList []string, raidType s
 	})
 
 	_, _ = m.Delete()
-	Reply(m, fmt.Sprintf(
+	_, _ = m.Client.SendMessage(chatID, fmt.Sprintf(
 		"👁 <b>ʀᴇᴘʟʏʀᴀɪᴅ ᴀᴄᴛɪᴠᴇ</b>\n» ᴛᴀʀɢᴇᴛ: <code>%d</code>\n» ᴡᴀɪᴛɪɴɢ ꜰᴏʀ ɴᴇxᴛ ᴍᴇssᴀɢᴇ...",
 		targetUserID,
-	))
+	), &telegram.SendOptions{ParseMode: telegram.HTML})
 	return nil
 }
 
@@ -269,16 +292,7 @@ func TriggerReplyRaidIfActive(m *telegram.NewMessage) {
 	if session.TargetUserID == 0 || senderID != session.TargetUserID {
 		return
 	}
-
-	// Stop watcher first to prevent duplicate triggers
-	replyRaidWatchersMu.Lock()
-	if cancel, ok := replyRaidWatchers[chatID]; ok {
-		cancel()
-		delete(replyRaidWatchers, chatID)
-	}
-	replyRaidWatchersMu.Unlock()
-
-	database.DeleteRaid(chatID)
+	// Keep watcher ACTIVE — fires on every message until .stopreplyraid
 
 	raidList := getRaidList(session.RaidType)
 	if len(raidList) == 0 {
@@ -286,15 +300,23 @@ func TriggerReplyRaidIfActive(m *telegram.NewMessage) {
 	}
 
 	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
-	text := raidList[rng.Intn(len(raidList))]
+	baseText := raidList[rng.Intn(len(raidList))]
 
-	_, err := m.Client.SendMessage(chatID, text, &telegram.SendOptions{
+	// Mention the target in reply raid response
+	name := fmt.Sprintf("%d", session.TargetUserID)
+	if m.Sender != nil && m.Sender.FirstName != "" {
+		name = m.Sender.FirstName
+	}
+	msg := fmt.Sprintf(`<a href="tg://user?id=%d">%s</a> %s`,
+		session.TargetUserID, htmlEscape(name), baseText)
+
+	_, err := m.Client.SendMessage(chatID, msg, &telegram.SendOptions{
 		ParseMode: telegram.HTML,
 		ReplyID:   int32(m.ID),
 	})
 	if err != nil {
 		handleFlood(err)
-		_, _ = m.Client.SendMessage(chatID, text, &telegram.SendOptions{
+		_, _ = m.Client.SendMessage(chatID, msg, &telegram.SendOptions{
 			ParseMode: telegram.HTML,
 			ReplyID:   int32(m.ID),
 		})
@@ -316,9 +338,28 @@ func ResumeRaids(cl *telegram.Client) {
 			}
 
 			if sess.Count == -1 {
-				replyRaidWatchersMu.Lock()
-				replyRaidWatchers[sess.ChatID] = func() {}
-				replyRaidWatchersMu.Unlock()
+				switch sess.RaidType {
+				case "preplyraid":
+					pornWatchersMu.Lock()
+					pornWatchers[sess.ChatID] = pornWatcherSession{targetUserID: sess.TargetUserID}
+					pornWatchersMu.Unlock()
+				case "pprraid", "hprraid", "eprraid", "cpreplyraid":
+					pool := getComboPoolByType(sess.RaidType)
+					comboWatchersMu.Lock()
+					comboWatchers[sess.ChatID] = comboReplySession{
+						targetUID: sess.TargetUserID,
+						textPool:  pool,
+						lang:      sess.RaidType,
+					}
+					comboWatchersMu.Unlock()
+				default:
+					// replyraid / hreplyraid / ereplyraid / punreplyraid
+					replyRaidWatchersMu.Lock()
+					stopped := false
+					replyRaidWatchers[sess.ChatID] = func() { stopped = true }
+					_ = stopped
+					replyRaidWatchersMu.Unlock()
+				}
 				return
 			}
 
@@ -355,6 +396,31 @@ func ResumeRaids(cl *telegram.Client) {
 	}
 }
 
+// getComboPoolByType returns the text pool for a combo porn watcher type
+func getComboPoolByType(raidType string) []string {
+	switch raidType {
+	case "hprraid":
+		return config.RAID
+	case "eprraid":
+		return config.PORNTEXT
+	default: // pprraid, cpreplyraid
+		return config.PUNRAID
+	}
+}
+
+// ResumeCustomWatchers restores creplyraid watchers from watcherdb on startup
+func ResumeCustomWatchers() {
+	sessions := database.GetAllWatchers()
+	for _, s := range sessions {
+		if s.WatcherType == "creplyraid" && len(s.CustomItems) > 0 {
+			customReplyWatchers[s.ChatID] = customReplyWatcher{
+				targetUID: s.TargetUID,
+				items:     s.CustomItems,
+			}
+		}
+	}
+}
+
 func getRaidList(raidType string) []string {
 	switch raidType {
 	case "raid":
@@ -376,6 +442,28 @@ func getRaidList(raidType string) []string {
 // REGISTER
 // ─────────────────────────────────────────────
 
+// ─────────────────────────────────────────────
+// .stopreplyraid / .stoprr — stop reply watcher for this chat
+// ─────────────────────────────────────────────
+
+func stopReplyRaidHandler(m *telegram.NewMessage) error {
+	chatID := m.ChatID()
+	_, _ = m.Delete()
+
+	replyRaidWatchersMu.Lock()
+	if cancel, ok := replyRaidWatchers[chatID]; ok {
+		cancel()
+		delete(replyRaidWatchers, chatID)
+		replyRaidWatchersMu.Unlock()
+		database.DeleteRaid(chatID)
+		Reply(m, "🛑 <b>ʀᴇᴘʟʏ ʀᴀɪᴅ sᴛᴏᴘᴘᴇᴅ!</b>")
+		return nil
+	}
+	replyRaidWatchersMu.Unlock()
+	Reply(m, "ℹ️ ɴᴏ ᴀᴄᴛɪᴠᴇ ʀᴇᴘʟʏ ʀᴀɪᴅ ɪɴ ᴛʜɪs ᴄʜᴀᴛ.")
+	return nil
+}
+
 func init() {
 	Register(ModuleInfo{
 		Name:        "Raid",
@@ -388,8 +476,8 @@ func init() {
 			{Pattern: "replyraid",  Handler: replyRaidHandler,  Sudo: true},
 			{Pattern: "hreplyraid", Handler: hreplyRaidHandler, Sudo: true},
 			{Pattern: "ereplyraid", Handler: ereplyRaidHandler, Sudo: true},
-			{Pattern: "preplyraid", Handler: preplyRaidHandler, Sudo: true},
-			{Pattern: "stopraid",   Handler: stopRaidHandler,   Sudo: true},
+			{Pattern: "punreplyraid", Handler: punreplyRaidHandler, Sudo: true},
+			// stop commands moved to stopall.go
 		},
 	})
 }

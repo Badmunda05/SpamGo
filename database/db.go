@@ -10,6 +10,23 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
+// MongoCollection is a type alias so other files in this package can use it
+type MongoCollection = mongo.Collection
+
+// DB wraps the database with a Collection helper
+var DB *dbWrapper
+
+type dbWrapper struct {
+	database *mongo.Database
+}
+
+func (d *dbWrapper) Collection(name string) *MongoCollection {
+	if d == nil || d.database == nil {
+		return nil
+	}
+	return d.database.Collection(name)
+}
+
 var (
 	client         *mongo.Client
 	SudoCollection *mongo.Collection
@@ -37,7 +54,9 @@ func Init() {
 		return
 	}
 
-	SudoCollection = client.Database("pbxgo").Collection("sudo_users")
+	mdb := client.Database("pbxgo")
+	SudoCollection = mdb.Collection("sudo_users")
+	DB = &dbWrapper{database: mdb}
 	slog.Info("MongoDB connected successfully")
 }
 

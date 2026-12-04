@@ -177,15 +177,7 @@ func startHandler(m *telegram.NewMessage) error {
 }
 
 // ─────────────────────────────────────────────
-// /help
-// ─────────────────────────────────────────────
-
-func helpHandler(m *telegram.NewMessage) error {
-	_, err := m.ReplyMedia(config.AppConfig.HelpPic, &telegram.MediaOptions{
-		Caption: HELP_TEXT, ReplyMarkup: helpKeyboard(), ParseMode: telegram.HTML,
-	})
-	return err
-}
+// helpHandler moved to help_menu.go
 
 // ─────────────────────────────────────────────
 // .ping
@@ -408,7 +400,6 @@ func init() {
 		Description: "Start Help Ping Restart Logs Sudo",
 		Commands: []CommandInfo{
 			{Pattern: "start",    Handler: startHandler,    Sudo: false},
-			{Pattern: "help",     Handler: helpHandler,     Sudo: false},
 			{Pattern: "ping",     Handler: pingHandler,     Sudo: true},
 			{Pattern: "restart",  Handler: restartHandler,  Sudo: true},
 			{Pattern: "logs",     Handler: logsHandler,     Sudo: true},
@@ -416,13 +407,6 @@ func init() {
 			{Pattern: "rmsudo",   Handler: rmSudoHandler,   Sudo: false},
 			{Pattern: "sudolist", Handler: sudoListHandler, Sudo: true},
 		},
-		Callbacks: []CallbackInfo{
-			{Pattern: "help_back",  Handler: callbackHandler},
-			{Pattern: "spam_help",  Handler: callbackHandler},
-			{Pattern: "raid_help",  Handler: callbackHandler},
-			{Pattern: "extra_help", Handler: callbackHandler},
-			{Pattern: "back_help",  Handler: callbackHandler},
-			{Pattern: "go_home",    Handler: callbackHandler},
-		},
+		// Old help callbacks removed — handled by help_menu.go prefix router
 	})
 }
