@@ -104,14 +104,13 @@ Reply to target's message first.
 <code>.stopgalispam</code> — stop it`},
 
 	"purge": {Emoji: "🧹", Title: "Purge",
-		Content: `<b>🧹 PURGE / MOD COMMANDS</b>
+		Content: `<b>🧹 PURGE COMMANDS</b>
 
 <code>.ppurge</code>              — delete reply→current range
 <code>.ppurgeme &lt;count&gt;</code>    — delete last N of your msgs
 <code>.ppurgeuser [count]</code>  — delete target's msgs (reply)
 <code>.ddel</code>                — delete replied message
-<code>.sd &lt;sec&gt; &lt;text&gt;</code>       — self-destruct message
-<code>.banall</code>              — kick all non-admin members`},
+<code>.sd &lt;sec&gt; &lt;text&gt;</code>       — self-destruct message`},
 
 	"misc": {Emoji: "🌸", Title: "Misc",
 		Content: `<b>🌸 MISC COMMANDS</b>
