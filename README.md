@@ -2,11 +2,6 @@
 
 # 🍹 ᴘʙxsᴘᴀᴍɢᴏ
 
-<p align="center">
-<a href="https://t.me/PBXCHATS">
-<img src="https://files.tgvibes.online/5JreGgKB.jpg" width="600">
-</a>
-</p>
 
 **Multi-Bot Spam & Raid Tool — Built with Go + gogram**
 
