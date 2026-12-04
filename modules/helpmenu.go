@@ -25,7 +25,7 @@ type helpSection struct {
 }
 
 var helpSections = map[string]helpSection{
-	"spam": {Emoji: "💬", Title: "Spam",
+	"spam": {Emoji: "💬", Title: "sᴘᴀᴍ",
 		Content: `<b>💬 SPAM COMMANDS</b>
 
 <code>.spam &lt;text&gt; &lt;count&gt;</code>
@@ -36,7 +36,7 @@ var helpSections = map[string]helpSection{
 <b>⚡ Fast:</b> <code>.fspam &lt;text&gt; &lt;n&gt; [chatID] [HH:MM]</code>
 <b>🌐 Remote:</b> <code>.rspam &lt;text&gt; &lt;n&gt; &lt;chatID&gt;</code>`},
 
-	"raid": {Emoji: "⚔️", Title: "Raid",
+	"raid": {Emoji: "⚔️", Title: "ʀᴀɪᴅ",
 		Content: `<b>⚔️ RAID COMMANDS</b>
 
 <code>.raid / .hraid / .eraid / .punraid &lt;count&gt;</code>
@@ -46,7 +46,7 @@ var helpSections = map[string]helpSection{
 <b>🌐 Remote:</b> <code>.rraid / .rpraid &lt;count&gt; &lt;chatID&gt;</code>
 <code>.stopremote &lt;chatID&gt;</code>`},
 
-	"mention": {Emoji: "📌", Title: "Mention",
+	"mention": {Emoji: "📌", Title: "ᴍᴇɴᴛɪᴏɴ",
 		Content: `<b>📌 MENTION RAID</b>
 Reply to target OR pass numeric ID as 2nd arg.
 
@@ -55,7 +55,7 @@ Reply to target OR pass numeric ID as 2nd arg.
 <code>.oneword &lt;n&gt; [uid]</code> — one word per msg
 <code>.imoji   &lt;n&gt; [uid]</code> — random emoji`},
 
-	"replyraid": {Emoji: "↩️", Title: "Reply Raid",
+	"replyraid": {Emoji: "↩️", Title: "ʀᴇᴘʟʏ ʀᴀɪᴅ",
 		Content: `<b>↩️ REPLY RAID</b>
 Reply to target's message first.
 
@@ -75,7 +75,7 @@ Reply to target's message first.
 <code>.stopcreplyraid / .stopcpreplyraid</code>
 <code>.stopraid</code> — stop ALL`},
 
-	"porn": {Emoji: "🔞", Title: "Porn Raid",
+	"porn": {Emoji: "🔞", Title: "ᴘᴏʀɴ ʀᴀɪᴅ",
 		Content: `<b>🔞 PORN RAID</b>
 
 <code>.praid &lt;n&gt;</code>  — porn + English text
@@ -87,7 +87,7 @@ Reply to target's message first.
 <code>.preplyraid / .pprraid / .hprraid / .eprraid</code>
 <code>.cpreplyraid</code> — custom + porn reply`},
 
-	"custom": {Emoji: "📝", Title: "Custom Lists",
+	"custom": {Emoji: "📝", Title: "ᴄᴜsᴛᴏᴍʟɪsᴛs",
 		Content: `<b>📝 CUSTOM RAID LISTS</b>
 
 <b>Add:</b> <code>.cadd / .cpadd / .crradd / .cprradd &lt;text&gt;</code>
@@ -97,13 +97,13 @@ Reply to target's message first.
 <code>.craid / .cpraid &lt;count&gt;</code>
 <code>.creplyraid / .cpreplyraid</code>`},
 
-	"galispam": {Emoji: "🔄", Title: "Gali Spam",
+	"galispam": {Emoji: "🔄", Title: "ɢᴀʟɪ sᴘᴀᴍ",
 		Content: `<b>🔄 GALI SPAM</b>
 
 <code>.galispam</code>     — continuous gali loop
 <code>.stopgalispam</code> — stop it`},
 
-	"purge": {Emoji: "🧹", Title: "Purge",
+	"purge": {Emoji: "🧹", Title: "ᴘᴜʀɢᴇ",
 		Content: `<b>🧹 PURGE COMMANDS</b>
 
 <code>.ppurge</code>              — delete reply→current range
@@ -112,7 +112,7 @@ Reply to target's message first.
 <code>.ddel</code>                — delete replied message
 <code>.sd &lt;sec&gt; &lt;text&gt;</code>       — self-destruct message`},
 
-	"misc": {Emoji: "🌸", Title: "Misc",
+	"misc": {Emoji: "🌸", Title: "ᴍɪsᴄ",
 		Content: `<b>🌸 MISC COMMANDS</b>
 
 <b>Shayari:</b> <code>.shayari / .pshayari / .hshayari / .eshayari / .ashayari [n]</code>
@@ -120,7 +120,7 @@ Reply to target's message first.
 <b>Flirt:</b> <code>.flirt / .hflirt / .eflirt [n] [chatID]</code>
 <b>Roast:</b> <code>.roast [n] [chatID]</code>`},
 
-	"afk": {Emoji: "😴", Title: "AFK",
+	"afk": {Emoji: "😴", Title: "ᴀғᴋ",
 		Content: `<b>😴 AFK COMMANDS</b>
 
 <code>.afk [reason]</code> — go AFK with optional reason
@@ -128,7 +128,7 @@ Reply to target's message first.
 ↳ Auto-clears when you send any message.
 ↳ Notifies anyone who mentions/replies (once).`},
 
-	"utils": {Emoji: "🛠", Title: "Utils",
+	"utils": {Emoji: "🛠", Title: "ᴜᴛɪʟs",
 		Content: `<b>🛠 UTILS</b>
 
 <code>.b64e / .base64enc &lt;text&gt;</code> — Base64 encode
@@ -137,7 +137,7 @@ Reply to target's message first.
 <code>.react</code>  — react with random emoji
 <code>.schedlist / .schedcancel &lt;id&gt;</code>`},
 
-	"speed": {Emoji: "⚡", Title: "Speed",
+	"speed": {Emoji: "⚡", Title: "ғʟᴏᴏᴅ",
 		Content: `<b>⚡ SPEED CONTROL</b>
 
 <code>.setspeed 1</code>  → 1× ɴᴏʀᴍᴀʟ
@@ -150,7 +150,7 @@ Reply to target's message first.
 <code>.speed</code>       → ᴄᴜʀʀᴇɴᴛ ᴍᴜʟᴛɪᴘʟɪᴇʀ
 ↳ ᴘᴇʀsɪsᴛᴇᴅ ᴛᴏ ᴅʙ — sᴜʀᴠɪᴠᴇs ʀᴇsᴛᴀʀᴛs`},
 
-	"schedule": {Emoji: "⏰", Title: "Schedule",
+	"schedule": {Emoji: "⏰", Title: "sᴄʜᴇᴅᴜʟᴇ",
 		Content: `<b>⏰ SCHEDULED RAIDS (IST)</b>
 
 Append <code>HH:MM</code> as last arg to any fast cmd:
